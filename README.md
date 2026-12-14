@@ -18,8 +18,9 @@ Capstone/
 │   └── hardware_adc_data.csv    # 100,000-sample linear ramp capture (Timestamp_us, Conversion_Num, Channel, Code)
 │
 └── supplementary/               # Hardware verification scripts, linearity analysis, & processed tables
-    ├── pin_check.*              # GPIO & 40-pin header continuity verification utility
-    ├── analyze_sar_adc*.py      # Endpoint-corrected histogram DNL/INL analysis & plotting scripts
-    ├── dnl_inl_results.*        # Summary DNL/INL metrics workbook
-    └── dnl_inl_full_stats.*     # Complete per-code (0–255) hit counts, DNL (LSB), and INL (LSB) table# Capstone
+    ├── pin_check.c              # GPIO & 40-pin header continuity verification utility
+    ├── sar_adc_analysis.py      # Endpoint-corrected histogram DNL/INL analysis & plotting scripts
+    ├── sar_data.py              # Data verification script
+    ├── dnl_inl_results.csv      # Summary DNL/INL metrics workbook
+    └── dnl_inl_full_stats.csv   # Complete per-code (0–255) hit counts, DNL (LSB), and INL (LSB) table# Capstone
 All files related to the ML-based MPPT system

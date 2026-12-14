@@ -3,9 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# ==============================================================================
 # Configuration
-# ==============================================================================
 CSV_FILE        = "hardware_adc_data.csv"
 TARGET_CHANNEL  = 0
 N_BITS          = 8
@@ -15,9 +13,7 @@ ACTIVE_MAX_CODE = 248     # Upper bound for active-window (non-compressed) stats
 OUT_DIR         = "sar_adc_plots"
 OUT_CSV         = "dnl_inl_full_stats.csv"
 
-# ==============================================================================
-# 1. Load & Validate Data
-# ==============================================================================
+# Load & Validate Data
 if not os.path.exists(CSV_FILE):
     raise FileNotFoundError(f"Could not find '{CSV_FILE}' in {os.getcwd()}")
 
@@ -32,9 +28,7 @@ lsb_mv    = (VREF / n_codes) * 1e3
 codes     = df["Code"].to_numpy(dtype=int)
 ts_us     = df["Timestamp_us"].to_numpy(dtype=float)
 
-# ==============================================================================
-# 2. Timing & Sampling Rate Analysis
-# ==============================================================================
+# Timing & Sampling Rate Analysis
 dt_us          = np.diff(ts_us)
 total_dur_s    = (ts_us[-1] - ts_us[0]) * 1e-6
 mean_dt_us     = np.mean(dt_us)
@@ -42,9 +36,7 @@ median_dt_us   = np.median(dt_us)
 std_dt_us      = np.std(dt_us)
 sample_rate_hz = 1e6 / mean_dt_us
 
-# ==============================================================================
-# 3. Histogram, DNL, and INL Computation (Endpoint-Corrected Ramp Method)
-# ==============================================================================
+# Histogram, DNL, and INL Computation (Endpoint-Corrected Ramp Method)
 hist = np.bincount(codes, minlength=n_codes)
 
 # Interior codes: 1 through 254 (excluding endpoint bins 0 and 255)
@@ -109,51 +101,46 @@ results_df = pd.DataFrame({
 })
 results_df.to_csv(OUT_CSV, index=False)
 
-# ==============================================================================
-# 4. Print Comprehensive Statistical Report
-# ==============================================================================
-sep = "=" * 72
-print(sep)
+# Print Comprehensive Statistical Report
+print()
 print(f"  8-BIT SAR ADC HARDWARE CHARACTERIZATION REPORT ({CSV_FILE})")
-print(sep)
+print()
 print(f"  Resolution / Reference : {N_BITS}-bit | VREF = {VREF:.3f} V | VCM = {VCM:.3f} V | 1 LSB = {lsb_mv:.3f} mV")
 print(f"  Total Samples (Ch {TARGET_CHANNEL})   : {len(codes):,}")
 print(f"  Capture Duration       : {total_dur_s:.3f} s  (Effective Rate: {sample_rate_hz:,.1f} S/s)")
 print(f"  Conversion Period (dt) : Mean = {mean_dt_us:.2f} us | Median = {median_dt_us:.2f} us | Std = {std_dt_us:.2f} us")
-print("-" * 72)
+print()
 print("  CODE HISTOGRAM & COVERAGE")
-print("-" * 72)
+print()
 print(f"  Observed Code Range    : {codes.min()} to {codes.max()}  (Mean = {codes.mean():.2f}, Median = {np.median(codes):.1f}, Std = {codes.std():.2f})")
 print(f"  Interior Hits (1..254) : {total_interior:,} ({total_interior/len(codes)*100:.2f}%) | Ideal Hits/Bin = {ideal_hits_bin:.2f}")
 print(f"  Endpoint Hits (0 & 255): Bin 0 = {hist[0]:,} | Bin 255 = {hist[max_code]:,} ({(hist[0]+hist[max_code])/len(codes)*100:.2f}% total)")
 print(f"  Interior Code Coverage : {len(interior_codes) - len(missing_codes)}/{len(interior_codes)} codes ({coverage_pct:.2f}%)")
 print(f"  Missing Interior Codes : {missing_codes}")
 print(f"  Strictly Monotonic     : {'YES' if is_monotonic else 'NO (missing interior codes present)'}")
-print("-" * 72)
+print()
 print("  STATIC LINEARITY — FULL RANGE (Codes 1..254)")
-print("-" * 72)
+print()
 print(f"  DNL Min / Max          : {np.nanmin(dnl):+.3f} LSB / {np.nanmax(dnl):+.3f} LSB  (at Code {np.nanargmax(dnl)})")
 print(f"  DNL Peak |DNL| / RMS   : {peak_dnl:.3f} LSB / {rms_dnl:.3f} LSB")
 print(f"  INL Min / Max          : {np.nanmin(inl):+.3f} LSB / {np.nanmax(inl):+.3f} LSB  (at Code {np.nanargmax(inl)})")
 print(f"  INL Peak |INL| / RMS   : {peak_inl:.3f} LSB / {rms_inl:.3f} LSB")
 print(f"  Static ENOB Estimate   : {enob_full:.2f} bits")
-print("-" * 72)
+print()
 print(f"  STATIC LINEARITY — ACTIVE LINEAR WINDOW (Codes 1..{ACTIVE_MAX_CODE})")
-print("-" * 72)
+print()
 print(f"  DNL Peak |DNL| / RMS   : {active_pk_dnl:.3f} LSB / {active_rms_dnl:.3f} LSB")
 print(f"  INL Peak |INL| / RMS   : {active_pk_inl:.3f} LSB / {active_rms_inl:.3f} LSB")
 print(f"  Static ENOB (Active)   : {enob_active:.2f} bits")
-print("-" * 72)
+print()
 print("  MAJOR-CARRY TRANSITION DNL")
-print("-" * 72)
+print()
 for label, c in major_carries.items():
     print(f"  {label:<26}: DNL = {dnl[c]:+.3f} LSB  (Hits = {hist[c]:,}) | INL = {inl[c]:+.3f} LSB")
-print(sep)
+print()
 print(f"  Saved per-code metrics -> {OUT_CSV}")
 
-# ==============================================================================
-# 5. Generate 5 Separate Individual Figures
-# ==============================================================================
+# Generate 5 Separate Individual Figures
 plt.rcParams.update({
     "font.size": 11,
     "axes.titlesize": 12,
